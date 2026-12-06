@@ -1,0 +1,51 @@
+/* Evidence checks (docs/Evidence_Checks.md, "Dialog"): the review dialog over any page (lib/review-dialog.mjs) and its cards
+   (views/evidence-clips.mjs). The dialog is the one full-size modal of its kind, as an enlarged figure is (dialogs.json, kind enlarge):
+   its columns need the room. Two columns or one are chosen by the width engine (lib/split-fit.mjs writes data-stack), never a breakpoint.
+   Each clip holds a fixed height before it is drawn, so nothing moves when it arrives. */
+dialog.review-dialog{border:none;padding:0;background:transparent;max-width:none;max-height:none}
+dialog.review-dialog::backdrop{background:var(--scrim)}
+dialog.review-dialog > .rv-body{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-pop);
+  width:min(1120px,calc(100vw - 32px));height:min(900px,calc(100dvh - 48px));display:flex;flex-direction:column;overflow:hidden}
+/* in the desktop window it clears the title bar and its window buttons, above and below alike (owner, 6 Dec 2026: Key results opened under the
+   traffic lights at 1100 x 717) */
+[data-shell="desktop"] dialog.review-dialog > .rv-body{height:min(900px,calc(100dvh - 2 * var(--chrome-h)))}
+.review-dialog .rv-edge{padding:var(--s2) var(--s3);flex:none}
+.review-dialog header.rv-edge{border-bottom:1px solid var(--line)}
+.review-dialog footer.rv-edge{border-top:1px solid var(--line)}
+.ec-scroll{flex:1;min-height:0;overflow:auto;padding:var(--s3) var(--s4) var(--s4);display:flex;flex-direction:column;gap:var(--s3)}
+.ec-scroll > *{flex:none}
+/* the claim is one quiet heading at the body size, who asked and why one line under it, the values a compact grid: the evidence is the
+   thing to judge, so it gets the height (the clip grows with the window, never under its old 216 px) */
+.ec-claim{display:flex;flex-direction:column;gap:var(--s1)}
+.ec-title{margin:0;font-size:var(--fs);font-weight:600;line-height:var(--lh);overflow-wrap:anywhere}
+.ec-meta{margin:0;color:var(--ink-2);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec-values{overflow-x:auto}
+.ec-values table{border-collapse:collapse;border:1px solid var(--line);border-radius:var(--radius)}
+.ec-values :is(th,td){padding:var(--s1) var(--s3);text-align:left;vertical-align:top;border-left:1px solid var(--line-2);max-width:320px;overflow-wrap:anywhere}
+.ec-values :is(th,td):first-child{border-left:none}
+.ec-values th{color:var(--ink-2);font-size:var(--fs-sm);font-weight:400;background:var(--panel-2);border-bottom:1px solid var(--line-2);white-space:nowrap}
+.ec-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4)}
+.ec-cols:is([data-stack="true"],.ec-cols-one){grid-template-columns:minmax(0,1fr)}
+.ec-cols > .ec-col[data-ec-role="context"]{grid-column:1 / -1}
+.ec-col{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.ec-col > h3{margin:0;font-size:var(--fs-sm);font-weight:600;color:var(--ink-2)}
+.ec-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.ec-card > .ui-bar{padding:var(--s1) var(--s3)}
+.ec-card > .props{padding:0 var(--s3) var(--s3)}
+.ec-clip{height:max(216px,calc(100dvh - 480px));flex:none;background:var(--paper);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);
+  display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
+.ec-clip[aria-busy="true"]{background:var(--paper-dim)}
+.ec-canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
+.ec-canvas.ec-page{height:100%}
+.ec-clip-empty{align-self:center;margin:0;color:var(--ink-2);font-size:var(--fs-sm)}
+.ec-sheet{width:100%;height:100%;overflow:auto;background:var(--panel)}
+.ec-sheet table{border-collapse:collapse;font-size:var(--fs-sm);width:max-content;min-width:100%}
+.ec-sheet :is(th,td){border:1px solid var(--line-2);padding:0 var(--s2);height:var(--ctl-h-dense);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.ec-sheet th{color:var(--ink-3);font-weight:400;background:var(--panel-2)}
+.ec-sheet td[data-ec-mark]{background:rgba(var(--hl),.18)}
+.ec-quote,.ec-note{margin:0;padding:var(--s2) var(--s3);overflow-wrap:anywhere}
+.ec-quote{font-size:var(--fs-sm)}
+.ec-note{color:var(--ink-2);font-size:var(--fs-sm);padding-top:0}
+.ec-render-host{position:fixed;left:-20000px;top:0;opacity:0;pointer-events:none}
+.ec-empty{text-align:center;color:var(--ink-2);padding:var(--s6) 0;margin:0}
+.ec-unquoted{color:var(--ink-2)}

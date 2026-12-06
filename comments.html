@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comments and authors</title>
+<meta name="description" content="Edit a Word document's comments, and the author names on its comments and tracked changes, in the browser.">
+<link rel="icon" href="./assets/app/icon.svg" type="image/svg+xml">
+<!-- styles.css imports these: asked for at once, so they arrive side by side instead of one after another -->
+<link rel="preload" href="./tokens.css" as="style"><link rel="preload" href="./workspace.css" as="style"><link rel="preload" href="./research-views.css" as="style">
+<link rel="preload" href="./ui-components.css" as="style"><link rel="preload" href="./ui-actions.css" as="style">
+<link rel="preload" href="./assets/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script src="./theme-boot.js"></script><script src="./page-fresh.js" defer></script><link rel="stylesheet" href="./styles.css">
+<style>
+body{display:block;overflow:auto;--ca-head-h:44px}
+/* One page, as DOI to Mendeley (cite.html): the brand row with the open file's head bar, then the document's comments or tracked changes
+   and, beside them, the people whose names are on them. Below 900px of its own width the people come under (lib/split-fit.mjs). */
+.ca-brand{position:sticky;inset-block-start:0;z-index:2;display:flex;gap:var(--s2);align-items:center;block-size:44px;box-sizing:border-box;padding-inline:var(--s4);border-block-end:1px solid var(--line);background:var(--bg)}
+.ca-brand>img{flex:none;inline-size:22px;block-size:22px;border-radius:5px}
+.ca-brand>a{flex:none;color:var(--ink);text-decoration:none;font-weight:var(--fw-head)}
+.ca-brand>span{color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-inline-size:0;flex:0 1000 auto}
+.ca-brand>span:first-of-type{flex:none}
+#ca-head{flex:1 1 auto;min-inline-size:0}
+#ca-head .ui-bar-title{font-size:var(--fs);font-weight:var(--fw-head);color:var(--ink);line-height:var(--lh);padding:calc((var(--ctl-h-dense) - var(--lh)) / 2) 0}
+#ca-head .ui-bar-title::before{content:"/";color:var(--ink-3);font-weight:var(--fw-text);margin-inline-end:var(--s2)}
+#ca-head:empty{display:none}
+.ca-brand[data-crumb=short]:has(#ca-head:not(:empty))>span{display:none}
+#ca-body{display:grid;grid-template-columns:minmax(0,1fr) min(22rem,38%);align-items:start}
+#ca-body[data-empty]{min-block-size:calc(100vh - 45px);align-content:start;justify-content:center;grid-template-columns:minmax(0,46rem);padding:var(--s5) var(--s4);box-sizing:border-box;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 13%,var(--bg)) 0,var(--bg) 28rem)}
+#ca-body[data-stack=true]{grid-template-columns:minmax(0,1fr)}
+#ca-body:not([data-empty]):not([data-stack=true]){block-size:calc(100dvh - var(--ca-head-h));align-items:stretch;overflow:hidden}
+#ca-body:not([data-empty]):not([data-stack=true])>:is(.ca-main,.ca-side){min-block-size:0;overflow:auto;overscroll-behavior:contain}
+#ca-body[data-stack=true]>.ca-side{border-inline-start:0;border-block-start:1px solid var(--line)}
+.ca-main{min-inline-size:0;padding:var(--s3) var(--s4) var(--s5);display:grid;grid-template-columns:minmax(0,60rem);grid-auto-rows:max-content;justify-content:center;align-content:start;gap:var(--s2)}
+.ca-side{box-sizing:border-box;border-inline-start:1px solid var(--line);padding:var(--s3) var(--s4);display:grid;gap:var(--s3);align-content:start}
+.ca-main>.ca-views{position:sticky;inset-block-start:calc(var(--s3) * -1);z-index:3;background:var(--bg);padding-block:var(--s2)}
+/* the first screen: a title, one line, one drop target in the accent, and what the tool changes */
+.ca-home{display:grid;gap:var(--s4);padding-block-start:var(--s5)}
+.ca-intro{display:grid;gap:var(--s2)}
+.ca-title{margin:0;font-size:var(--fs-lg);font-weight:var(--fw-head)}
+.ca-lead{margin:0;color:var(--ink-2)}
+.ca-drop{display:grid;justify-items:center;gap:var(--s2);text-align:center;padding:var(--s5) var(--s4);border:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,var(--panel));box-shadow:var(--shadow)}
+.ca-drop:hover,body[data-drop] .ca-drop{background:color-mix(in srgb,var(--accent) 15%,var(--panel));border-style:solid}
+.ca-drop>p{margin:0}
+.ca-drop-mark{display:grid;place-items:center;inline-size:48px;block-size:48px;border-radius:50%;color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.ca-drop-title{font-weight:var(--fw-head)}
+.ca-drop-meta{font-size:var(--fs-sm);color:var(--ink-2)}
+.ca-drop-error{display:flex;gap:var(--s1);align-items:baseline;color:var(--ink)}
+.ca-drop-error>.ico{color:var(--bad);transform:translateY(2px)}
+.ca-choose{min-inline-size:10rem}
+.ca-what{margin:0;padding:var(--s3) var(--s4);display:grid;gap:var(--s1);border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+.ca-what>p{margin:0;color:var(--ink-2)}
+.ca-what>p>b{color:var(--ink);font-weight:var(--fw-head)}
+/* the result's one line */
+.ca-line{margin:0;color:var(--ink-2)}
+.ca-line:empty{display:none}
+/* a comment: who and when, what it is on, its text in a field; a reply sits in from its comment */
+.ca-comment{display:grid;gap:var(--s2);padding:var(--s3);border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.ca-comment[data-reply]{margin-inline-start:var(--s5)}
+.ca-comment[data-edited]{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.ca-who{display:grid;grid-template-columns:minmax(0,1fr) 6rem;gap:var(--s2);align-items:end}
+.ca-meta{font-size:var(--fs-sm);color:var(--ink-2)}
+.ca-on{margin:0;padding-inline-start:var(--s2);border-inline-start:3px solid color-mix(in srgb,var(--warn) 55%,transparent);color:var(--ink-2);overflow-wrap:anywhere}
+.ca-text{inline-size:100%;box-sizing:border-box;min-block-size:4.5rem;resize:vertical;font:inherit}
+.ca-note{margin:0;font-size:var(--fs-sm);color:var(--ink-2)}
+.ca-note>.ico{color:var(--warn);vertical-align:-2px;margin-inline-end:var(--s1)}
+.ca-tag{font-size:var(--fs-sm);padding:0 var(--s1);border-radius:var(--radius-sm);background:var(--panel-2);color:var(--ink-2)}
+.ca-tag[data-tone=good]{color:var(--good)}
+.ca-tag[data-tone=accent]{color:var(--accent)}
+/* tracked changes: a table, the author a field in its last column */
+.ca-changes td{vertical-align:top;white-space:normal}
+.ca-changes td:nth-child(2){min-inline-size:22ch;overflow-wrap:anywhere}
+.ca-changes td:last-child{min-inline-size:14rem}
+.ca-changes tr[data-edited]>td{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ca-ins{color:var(--good)}
+.ca-del{color:var(--bad);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+/* the people: each name with what carries it; Rename opens its form in place */
+.ca-side>h2{margin:0}
+.ca-rename{display:grid;gap:var(--s2);padding:var(--s3);border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.ca-rename>p{margin:0}
+.ca-rename-fields{display:grid;grid-template-columns:minmax(0,1fr) 6rem;gap:var(--s2)}
+.ca-empty{margin:0;color:var(--ink-2)}
+</style></head>
+<body><header class="ca-brand"><img src="./assets/app/icon.svg" alt=""><a href="./">Lykos</a><span>/</span><span>Comments and authors</span><div id="ca-head"></div></header>
+<p id="ca-live" class="visually-hidden" aria-live="polite"></p>
+<main id="ca-body" data-empty><section class="ca-home"><div class="ca-intro"><h1 class="ca-title">Comments and authors in a Word file</h1><p class="ca-lead">Change what a comment says, and whose name is on a comment or a tracked change. Replace a name everywhere in the file at once.</p></div><div class="ca-drop" id="ca-drop"><span class="ca-drop-mark"><svg class="ico" data-icon="upload" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 14V3 M8 7l4-4 4 4 M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><p class="ca-drop-title">Drop a Word document here</p><p class="ca-drop-meta">.docx; it is read in this browser and never uploaded</p><button type="button" class="primary ca-choose" id="ca-open-empty">Choose file</button></div><div class="ca-what"><p><b>Comments</b> their text, author and initials.</p><p><b>Tracked changes</b> the author of each insertion, deletion, move and formatting change, in the text, headers, footers, footnotes and endnotes.</p><p><b>Replace a name everywhere</b> on every comment and change, in the file's Author and Last saved by, and in Word's list of people.</p></div></section></main>
+<link rel="modulepreload" href="./unbundled/comments/comments.mjs">
+<link rel="modulepreload" href="./unbundled/lib/ui-actions.mjs">
+<link rel="modulepreload" href="./unbundled/lib/icons.mjs">
+<link rel="modulepreload" href="./unbundled/lib/menu.mjs">
+<link rel="modulepreload" href="./unbundled/lib/split-fit.mjs">
+<link rel="modulepreload" href="./unbundled/lib/dates.mjs">
+<link rel="modulepreload" href="./unbundled/lib/text.mjs">
+<link rel="modulepreload" href="./unbundled/lib/paging.mjs">
+<link rel="modulepreload" href="./unbundled/lib/responsive-switches.mjs">
+<link rel="modulepreload" href="./unbundled/lib/bar-boot.mjs">
+<link rel="modulepreload" href="./unbundled/lib/picker-fields.mjs">
+<link rel="modulepreload" href="./unbundled/lib/bar-modes.mjs">
+<link rel="modulepreload" href="./unbundled/lib/html.mjs">
+<link rel="modulepreload" href="./unbundled/lib/bar-fit.mjs">
+<link rel="modulepreload" href="./unbundled/lib/search-ranking.mjs">
+<link rel="modulepreload" href="./unbundled/lib/chat-math.mjs">
+<script type="module" src="./unbundled/comments/comments.mjs"></script>
+</body></html>

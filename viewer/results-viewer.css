@@ -1,0 +1,188 @@
+/* The results page (viewer/results-viewer.mjs, plan §4.15j): one page from a file, laid out as the site's tools are (query.html, cite.html):
+   one row of chrome (the brand and the project, then the page's head bar) and the page under it in a reading width. */
+/* the body scrolls; a page's place is set by the viewer (go), so the browser does not anchor it to a part that settles later (Chromium moved a
+   restored list 108 px, 18 Nov 2026) */
+body:has(> .rv-brand){display:block;overflow:auto;overflow-anchor:none}
+.rv-brand{position:sticky;inset-block-start:0;z-index:2;display:flex;gap:var(--s2);align-items:center;block-size:44px;box-sizing:border-box;padding-inline:var(--s4);border-block-end:1px solid var(--line);background:var(--bg)}
+.rv-brand>.rv-logo{flex:none;inline-size:22px;block-size:22px;border-radius:5px;background:url("../assets/app/icon.svg") center/contain no-repeat}
+#rv-head{flex:1 1 auto;min-inline-size:0}
+#rv-head>.topbar{block-size:auto;padding:0;border:0;background:none}
+/* the page's title is the crumb's last part: the size of the others, the one in ink */
+#rv-head .ui-bar-title{font-size:var(--fs);font-weight:var(--fw-head);color:var(--ink);padding-block-start:0px}
+#rv-head .ui-bar-title:has(.ui-title-pick){display:inline-flex;align-items:center}
+.rv-body{padding:var(--s3) var(--s4) var(--s5);display:grid;grid-template-columns:minmax(0,84rem);grid-auto-rows:max-content;justify-content:center;align-content:start}
+.rv-line{margin:var(--s4) 0 0;padding-inline-start:var(--s3)}   /* level with the rows' text, which their padding sets in from the rule */
+.rv-doc>h2,.rv-group>h2{margin:var(--s5) 0 var(--s2)}
+.rv-group>h2>.meta,.rv-body .out-group>h3>.meta{font-weight:var(--fw-text)}
+.rv-rob{display:inline-block;inline-size:.75em;block-size:.75em;border-radius:50%;margin-inline-end:var(--s2);vertical-align:baseline}
+.rv-sort{all:unset;cursor:pointer}
+.rv-sort:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+th[aria-sort="ascending"] .rv-sort::after{content:" \2191"}
+th[aria-sort="descending"] .rv-sort::after{content:" \2193"}
+.rv-summary{margin:var(--s2) 0;color:var(--ink-2)}
+/* Make a figure's summary line holds two lines and the notice's padding (its clamp: ui-actions.css .ui-notice) whether or not a many-values
+   sentence and its button are in it, so the figure under it never moves when one appears (results-chart-view.mjs). On the wrapper: the
+   bar's own size is the contract layer's */
+.rv-fig-sum{min-block-size:calc(3em + 2 * var(--s1))}
+.rv-query{margin:var(--s2) 0 var(--s3);padding:var(--s2) var(--s3);white-space:pre-wrap;overflow-wrap:anywhere;font:var(--fw-text) var(--fs-sm)/var(--lh) var(--font);border:1px solid var(--line);border-radius:var(--radius-sm);max-block-size:20rem;overflow:auto}
+.rv-body.rv-fill{display:flex;flex-direction:column;padding:0;block-size:calc(100dvh - 44px);overflow:hidden}
+.rv-fill>.rv-reader{flex:1 1 auto;min-block-size:0}
+.rv-rob-set{display:inline-flex;align-items:center;gap:var(--s1);white-space:nowrap}
+.rv-rob-set>.rv-rob{margin:0;border:1px solid var(--line)}
+.rv-rob-overall{margin-inline-start:var(--s2);color:var(--ink-2)}
+/* the App view reads wider than the app's narrow measure: a co-author reads it as a page, in a browser window of its own */
+.rv-reader .msd{max-inline-size:none}
+/* one reading column, as an encyclopaedia page has it: the text, its headings, the references, the figures and the tables all end at
+   the same edge beside the contents (the owner, 17 Nov 2026: "more like wikipedia"); a wider table scrolls inside it */
+.rv-reader .msd-doc .msd-u>*,.rv-reader .msd-doc :is(h1,h2,h3,h4){max-inline-size:52em}
+.rv-reader .msd-doc .msd-refs .msd-ref{max-inline-size:none}
+.rv-reader .msd-doc .msd-table{overflow-x:auto}
+.rv-row-title{font-weight:var(--fw-ctl)}
+.rv-query-line{font-weight:var(--fw-text);overflow-wrap:anywhere}
+.rv-study-title{font-weight:var(--fw-head);margin-block-end:var(--s1)}
+/* a study's values: each field above its value, two columns where the page is wide */
+.rv-pairs{columns:2 26rem;column-gap:var(--s5);margin:0}
+.rv-pairs>div{break-inside:avoid;display:grid;grid-template-columns:minmax(8rem,12rem) minmax(0,1fr);column-gap:var(--s3);padding-block:var(--s1);border-block-end:1px solid var(--line-2,var(--line))}
+.rv-pairs dt{color:var(--ink-2);margin:0}
+.rv-pairs dd{margin:0;overflow-wrap:anywhere}
+.rv-pairs .rv-also{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}   /* a twin's other reading, under the value it says more than (study pages) */
+[data-open-study],[data-open-search],[data-open-output],[data-rv-scale],[data-rv-arm],[data-rv-scale-arm]{cursor:pointer}
+/* the Scales (results-scales-view.mjs): an input's value, then how it was chosen and the cell as extracted, wrapping in its column */
+.rv-how{display:block;white-space:normal;overflow-wrap:anywhere}
+.rv-abstract{max-inline-size:52em}
+.rv-abstract>p{margin:0 0 var(--s2)}
+.rv-head-facts{display:flex;align-items:center;gap:var(--s3);margin-block:var(--s2)}
+.rv-n{display:inline-block;min-inline-size:2.5ch;margin-inline-end:var(--s2);color:var(--ink-3);font-weight:var(--fw-text);font-variant-numeric:tabular-nums;text-align:end}
+/* a sub-page's path reads as the brand row does: "/" between its parts, not a chevron */
+#rv-head .ui-crumb-sep>svg{display:none}
+#rv-head .ui-crumb-sep::before{content:"/";margin-inline:var(--s2)}
+.rv-doc a{color:var(--accent);text-decoration:none}
+/* a study's page is one reading column, as an encyclopaedia's article is: the record, the abstract, the values and the tables share its edges */
+.rv-body.rv-read{grid-template-columns:minmax(0,56rem)}   /* the page's grid centres its one column */
+.rv-study .rv-abstract{max-inline-size:none}
+.rv-study .rv-pairs{columns:2 20rem}
+.rv-study>h2.rv-study-title{margin:var(--s3) 0 var(--s1)}
+/* a wide table's long headings wrap (two lines, about 16em) so its columns fit; its first column stays while the rest scrolls */
+.rv-body .out-table th .rv-sort{display:block;max-inline-size:16em;white-space:normal}
+.rv-body .out-table th{white-space:normal;vertical-align:bottom}
+/* the manuscript's outline: a heading a line, cut at the rail's edge (the heading itself holds it whole), its words in the column beside it */
+.rv-reader .msd-ol-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* its tables take the page's width, not the reading column's: an outcome's arms, baseline, end, change and responders side by side */
+.rv-study>.rv-wide{--rv-wide:min(84rem,100vw - 3 * var(--s4));inline-size:var(--rv-wide);max-inline-size:none;margin-inline:calc((100% - var(--rv-wide)) / 2)}
+/* a table's long cells read whole: the page is for reading, there is no row to open (the app clamps them to three lines until the row
+   opens); a word breaks only when it is wider than its column (the owner, 17 Nov 2026: "why the text cut??", "Intracere bral…") */
+.rv-body .out-table .out-clamp{display:block;-webkit-line-clamp:unset;line-clamp:none;overflow:visible;overflow-wrap:break-word}
+.rv-body .out-table .out-lines{display:none}
+.rv-body .out-table .out-long.grow>.out-clamp{max-inline-size:48ch}
+/* the flow diagram is not one of Tables and figures: its caption opens nothing here */
+.rv-reader .msd-out[data-out="builtin:prisma"]{display:none}
+/* the protocol: one column, its long criteria and question read whole; a criterion's code in a narrow label column */
+.rv-protocol .rv-pairs{columns:1}
+.rv-protocol .rv-pairs>div{grid-template-columns:minmax(6rem,min(12rem,30%)) minmax(0,1fr)}   /* a narrow window gives the text the room */
+.rv-protocol .rv-codes>div{grid-template-columns:3rem minmax(0,1fr)}
+/* a reference's details (results-viewer.mjs openRefPane): beside the text as the app's inspector stands, the text giving it its width; a
+   sheet over the whole page when the header row, measured (lib/narrow.mjs), says the text would lose its room */
+.rv-pane{position:fixed;inset-block:44px 0;inset-inline-end:0;z-index:3;inline-size:400px;box-sizing:border-box;overflow:auto;padding:var(--s4);background:var(--panel);border-inline-start:1px solid var(--line-2)}
+.rv-pane:focus{outline:none}
+body:has(>.rv-brand:not([data-narrow])):has(>.rv-pane)>.rv-body{margin-inline-end:400px}
+body:has(>.rv-brand[data-narrow])>.rv-pane{inset:0;inline-size:auto;z-index:30;border:0}
+/* a value the review checked against its paper: a press that opens its source (results-report-view.mjs), the text with a quiet dotted rule */
+.rv-val{all:unset;cursor:pointer;border-block-end:1px dotted var(--line-strong);overflow-wrap:anywhere}
+.rv-val:hover{border-block-end-color:var(--ink-2)}
+.rv-val:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rv-pane .rv-pairs{columns:1}
+.rv-quote{margin:0;overflow-wrap:anywhere}
+/* the Overview (results-overview-view.mjs): its files as links in a plain list, a reader's note under a pane's facts */
+.rv-files{list-style:none;margin:0;padding:0}.rv-files li{padding-block:var(--s1)}
+.rv-note{margin-block-start:var(--s4)}.rv-note textarea{display:block;inline-size:100%;box-sizing:border-box;resize:vertical}
+/* on paper: the Overview, every study and the protocol's statements as sections, built as the browser prints (beforeprint); the tabs do not print */
+#rv-print{display:none}
+@media print{.rv-brand,#rv-page,.rv-pane{display:none!important}#rv-print{display:block;max-inline-size:none}#rv-print>section+section{break-before:page}#rv-print .ui-table-region{overflow:visible}}
+/* Make a figure: a table's count and value cells open their studies (results-figure-kinds.mjs); the totals row in the heading weight */
+[data-rv-figure-table] .rv-figure-table td[data-rows]{cursor:pointer}
+[data-rv-figure-table] .rv-figure-table td[data-rows]:hover,[data-rv-figure-table] .rv-figure-table td[data-rows]:focus-visible{background:var(--panel-3)}
+.rv-figure-table .out-total>*{font-weight:var(--fw-head)}
+/* Make a figure (results-chart-view.mjs): the settings in one column of labeled fields beside the figure, the figure taking the rest of the
+   width, the filters in the tools bar over it. The settings stay in view while a tall grid scrolls; where the title row is narrow
+   (#rv-head[data-narrow], lib/narrow.mjs) they stand above the figure and keep the room of a kind's most fields, so a new kind moves nothing */
+.rv-fig{display:grid;grid-template-columns:22rem minmax(0,1fr);column-gap:var(--s5);align-items:start}
+.rv-fig[data-panel=off]{grid-template-columns:minmax(0,1fr)}
+.rv-fig[data-panel=off]>.rv-fig-panel{display:none}
+.rv-fig-panel{--fig-label-width:7rem;position:sticky;inset-block-start:calc(44px + var(--s3));max-block-size:calc(100dvh - 44px - 2 * var(--s3));overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding-inline-end:var(--s4);border-inline-end:1px solid var(--line)}
+.rv-fig-panel label.field:not(.ui-field)>span:first-child{flex-basis:var(--fig-label-width)}
+.rv-fig-kind{margin-block-start:var(--s4)}
+/* The publication disclosure follows the settings above it. Only the wide builder uses labels beside controls. */
+.rv-fig-panel > #output-print-settings{margin-block-start:var(--s2)}
+.rv-fig-panel > #output-print-settings > :is(summary,.ui-disclosure-body){padding-inline:0}
+.rv-fig-panel > #output-print-settings > .ui-disclosure-body{display:grid;gap:var(--s2) var(--s5)}
+.rv-fig-panel > #output-print-settings .ui-field{margin:0}
+.rv-fig[data-cols] .rv-fig-kind ~ #output-print-settings > .ui-disclosure-body{grid-template-columns:repeat(var(--fig-cols,1),minmax(0,1fr))}
+.rv-fig:not([data-fit],[data-cols]) .rv-fig-kind ~ #output-print-settings label.ui-field{flex-direction:row;align-items:center;gap:var(--s3)}
+.rv-fig:not([data-fit],[data-cols]) .rv-fig-kind ~ #output-print-settings label.ui-field>span:first-child{flex:0 0 var(--fig-label-width);font-size:var(--fs)}
+.rv-fig:not([data-fit],[data-cols]) .rv-fig-kind ~ #output-print-settings label.ui-field>:is(select,input){flex:1 1 0}
+/* a row under 860 px (results-chart-view.mjs fitColumns): the settings beside the figure in a narrower column, each label over its select */
+.rv-fig[data-fit=compact]:not([data-panel=off]){grid-template-columns:15rem minmax(0,1fr)}
+.rv-fig[data-fit=compact] .rv-fig-panel label.field{flex-direction:column;align-items:stretch;gap:var(--s1)}
+.rv-fig[data-fit=compact] .rv-fig-panel label.field>span:first-child{flex-basis:auto;font-size:var(--fs-sm);color:var(--ink-2)}
+/* a label over its select leaves the select its text's height: a field is 34 px high (--ctl-h), as beside its label */
+:is(.rv-fig[data-fit=compact], .rv-fig[data-cols]) .rv-fig-panel label.field>select{flex:none;height:var(--ctl-h);max-height:none}
+/* the app's own Make a figure (views/make-figure.mjs): the page's scroller has no 44 px bar over it, and the page's host is the row measured */
+.out-figure .rv-fig-panel{inset-block-start:0;max-block-size:calc(100dvh - 7rem)}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig{grid-template-columns:minmax(0,1fr)}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig-panel{position:static;max-block-size:none;overflow:visible;min-block-size:calc(15 * var(--ctl-h) + 13 * var(--s2) + var(--s4) + var(--s3));padding:0 0 var(--s3);margin-block-end:var(--s3);border-inline-end:0;border-block-end:1px solid var(--line)}
+/* there, in two or three columns where the row holds them (results-chart-view.mjs fitColumns), each label over its select; the height
+   held is that of a kind's most fields in that many columns (4 data fields and 11 of a grid's: 2 + 6 rows in two, 2 + 4 in three) */
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig[data-cols]{--fig-cols:1;--fig-row:calc(var(--ctl-h) + 1.5 * var(--fs-sm) + var(--s1))}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig[data-cols] :is(.rv-fig-data,.rv-fig-kind){display:grid;grid-template-columns:repeat(var(--fig-cols),minmax(0,1fr));column-gap:var(--s5);row-gap:var(--s2);align-content:start}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig[data-cols] .rv-fig-panel label.field{flex-direction:column;align-items:stretch;gap:var(--s1);margin-top:0}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig[data-cols] .rv-fig-panel label.field>span:first-child{flex-basis:auto;font-size:var(--fs-sm);color:var(--ink-2)}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig[data-cols="2"]{--fig-cols:2}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig[data-cols="3"]{--fig-cols:3}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig[data-cols="2"] .rv-fig-panel{min-block-size:calc(8 * var(--fig-row) + 6 * var(--s2) + var(--s4) + var(--s3))}
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]) .rv-fig[data-cols="3"] .rv-fig-panel{min-block-size:calc(6 * var(--fig-row) + 4 * var(--s2) + var(--s4) + var(--s3))}
+/* the output editor in Make a figure's grid (views/outputs.mjs editHtml): its fields read as Make a figure's do, each label beside its field
+   while the settings column is wide, over it once the column is fitted narrower. Presentation editors use stacked fields throughout. */
+.out-edit .rv-fig-panel label.field.ui-field>span:first-child{flex-basis:auto}
+.out-edit:not([data-presentation-editor]) .rv-fig:not([data-fit]):not([data-cols]) .rv-fig-panel label.field.ui-field{flex-direction:row;align-items:center;gap:var(--s3)}
+.out-edit:not([data-presentation-editor]) .rv-fig:not([data-fit]):not([data-cols]) .rv-fig-panel label.field.ui-field>span:first-child{flex:0 0 var(--fig-label-width);font-size:var(--fs)}
+.out-edit:not([data-presentation-editor]) .rv-fig:not([data-fit]):not([data-cols]) .rv-fig-panel label.field.ui-field>:is(input,select,textarea){flex:1 1 0}   /* its basis, not its width, sizes it beside the label */
+/* above the result the editor's settings hold no room for Make a figure's longest kind: its fields are few and a kind's change redraws the page */
+:is(.rv-brand:has(#rv-head[data-narrow])~.rv-body, .out-figure[data-narrow]).out-edit .rv-fig .rv-fig-panel{min-block-size:0}
+/* a table's row that opens its studies (results-viewer.mjs tablePage): the whole row answers the pointer, by fill */
+.rv-body .out-table tr[data-rv-press]:hover>td{background:var(--panel-3)}
+
+/* A publication preview uses the same point sizes and header tint as its Word file. */
+[data-print-table] :is(table.out-table,table.da-table){font-family:var(--out-print-font);font-size:var(--out-print-size);width:var(--out-print-width,100%)}
+[data-print-table] :is(table.out-table,table.da-table) thead th{background:var(--out-print-fill);color:#171717}
+[data-print-table] :is(table.out-table,table.da-table) :is(td,th){font-size:inherit}
+
+/* The label and the print dimensions flow together when they fit beside the actual figure. */
+.rv-journal-field{margin-block:var(--s2) var(--s3)}
+/* Make a figure's On the page (lib/journal-page-preview.mjs): the printed page at its size, never enlarged, smaller where the column is narrower;
+   paper stays paper in a dark theme, dimmed as a printed picture is (research-views.css .idt-print); the text columns are the page's grey */
+.rv-page-preview{margin:0}
+.rv-page-preview>svg,.rv-page-preview>.pg-table-sheet{display:block;filter:var(--paper-dim);box-shadow:0 0 0 1px var(--line)}
+.rv-page-preview>svg{max-inline-size:100%;block-size:auto}
+.pg-table-sheet{position:relative;width:var(--pg-w);height:var(--pg-h);overflow:clip;background:var(--paper);color:#171717}
+.pg-table-sheet>.pg-table,.pg-table-sheet>.pg-text{position:absolute;left:var(--pg-x);top:var(--pg-y);width:var(--pg-w);height:var(--pg-h,auto)}
+.pg-table-sheet>.pg-text{background:#0000000f}
+.pg-table-sheet>.pg-table{height:auto;transform-origin:top left;font:9pt Arial,sans-serif}
+.pg-table-sheet .pg-table [data-print-table]{font-family:var(--out-print-font);font-size:var(--out-print-size)}
+.pg-table-sheet .pg-table p{font-weight:var(--fw-head);margin:0 0 6pt}
+.pg-table-sheet .pg-table table.out-table{table-layout:fixed;inline-size:100%;border-collapse:collapse}
+.pg-table-sheet .pg-table .out-table :is(th,td){font-size:inherit;white-space:normal;overflow-wrap:anywhere;color:inherit;background:transparent;border-block-end:1px solid #ddd;padding:2pt 3pt}
+.pg-table-sheet .pg-table .out-table thead th{background:var(--out-print-fill,#f2f2f2)}
+.rv-page-preview .pg-paper{fill:var(--paper)}
+.rv-page-preview .pg-text{fill:#000;fill-opacity:.06}
+.rv-page-preview>figcaption{margin-block-start:var(--s2)}
+.rv-journal-field label.field{display:inline-grid;vertical-align:bottom;inline-size:min(100%,22rem);margin:0 var(--s4) 0 0}
+.rv-journal-field .record-picker>button>span{flex:1;min-inline-size:0;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.rv-print-facts{display:inline-flex;vertical-align:bottom;align-items:center;gap:var(--s2);min-block-size:var(--ctl-h);color:var(--ink-2);font-size:var(--fs-sm)}
+.rv-ink-sample{display:inline-flex;gap:1px}.rv-ink-sample i{inline-size:var(--s3);block-size:var(--s3)}
+.rv-journal-menu{max-inline-size:min(30rem,calc(100vw - var(--s4)))}
+.rv-journal-menu button[data-i]{display:grid;grid-template-columns:var(--s4) minmax(0,1fr);gap:0 var(--s2);align-content:center;padding-block:var(--s1)}
+.rv-journal-menu .menu-ico{grid-column:1;grid-row:1 / span 2}
+.rv-journal-menu .menu-label,.rv-journal-menu .menu-meta{grid-column:2;white-space:normal;overflow-wrap:anywhere}
+.rv-journal-menu .menu-meta{max-width:none;font-variant-numeric:tabular-nums}
+[data-print-figure]{background:var(--paper-print,#fff);color:#191919;padding:var(--s3)}
+.chart-svg[data-print-figure]>svg[width]{font-family:var(--out-print-font);max-inline-size:100%;block-size:auto}

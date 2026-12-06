@@ -1,0 +1,83 @@
+.presentation-settings {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+}
+.presentation-settings > .ui-disclosure { margin-block-end: var(--s3); }
+.presentation-section-editor {
+  display: grid;
+  gap: var(--s3);
+  min-inline-size: 0;
+}
+.presentation-section-heading {
+  --ui-measure: read;
+  max-inline-size: 64ch;
+}
+.presentation-section-editor > .presentation-section-order {
+  margin-block-start: 0;
+}
+.presentation-section-editor .ui-field {
+  display: grid;
+  gap: var(--s1);
+  min-inline-size: 0;
+}
+.presentation-section-editor .ui-link { white-space: normal; overflow-wrap: anywhere; }
+.presentation-section-editor :is(p, h3) { margin-block: 0; }
+.presentation-settings .ui-edit-rows { overflow-wrap: anywhere; }
+/* Reserve the content type's words beside the heading at inspector widths. */
+.presentation-settings .ui-edit-line td:last-child { white-space: nowrap; }
+.presentation-settings .ui-edit-line td.grow { min-width: 0; }
+
+.presentation-settings .ui-edit-line { cursor: pointer; -webkit-user-select: none; user-select: none; }
+.presentation-settings .ui-edit-line:hover>td { background: var(--panel-2); }
+.presentation-settings .ui-edit-lead-text { max-inline-size: none; }
+.presentation-row-source { display: block; }
+.presentation-row-source:empty { display: none; }
+
+.presentation-meeting-notes {
+  --ui-measure: read;
+  margin-block: var(--s2) var(--s3);
+  max-inline-size: 72ch;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.presentation-settings .ui-row-main .ui-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#pr-saved .ui-row {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#pr-saved .ui-row:is(:hover, [data-pr-current]) {
+  background: var(--panel-2);
+}
+#pr-saved .presentation-list-title {
+  align-self: flex-start;
+  min-block-size: var(--ctl-h-dense);
+  font-weight: var(--fw-ctl);
+  line-height: var(--lh);
+  text-align: start;
+  cursor: pointer;
+}
+#pr-follow-ups .ui-row-check input {
+  margin-inline-start: 0;
+}
+
+.presentation-editor-source {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.presentation-editor-image {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 70vh;
+  object-fit: contain;
+}
+.presentation-cell-grid textarea {
+  display: block;
+  min-inline-size: 12ch;
+  inline-size: 100%;
+  resize: vertical;
+}

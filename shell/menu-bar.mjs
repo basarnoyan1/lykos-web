@@ -1,0 +1,2 @@
+// Bundled into boot.mjs (app/bundle.mjs); this file re-exports it, so the page holds one instance.
+export { shell_menu_bar$showStart as showStart, shell_menu_bar$quitApp as quitApp, shell_menu_bar$saveActions as saveActions, shell_menu_bar$changeLock as changeLock, shell_menu_bar$retrySave as retrySave, shell_menu_bar$menuCommand as menuCommand, shell_menu_bar$syncWindowDoc as syncWindowDoc, shell_menu_bar$wireMenuBar as wireMenuBar } from "../boot.mjs";

@@ -1,0 +1,30 @@
+.presentation-source,.presentation-picture{min-inline-size:0;max-inline-size:100%}
+.presentation-source .ui-table-region{max-block-size:65vh;overflow:auto}
+.presentation-source .ep-table th,.presentation-source .ep-table td{overflow-wrap:break-word}
+/* a cell of prose (a method, a reason) wraps at a reading width, so it does not take the slide from the columns beside it (views/presentation-content.mjs) */
+.presentation-prose{display:block;max-inline-size:40ch;white-space:normal}
+.presentation-source .ep-table .idt-sort{white-space:normal;text-align:start}
+.presentation-picture{
+  --presentation-fit-height:max(8rem,min(65dvh,calc(100dvh - 13rem)));
+  overflow:auto;
+  max-block-size:var(--presentation-fit-height)
+}
+.presentation-picture[data-fit]{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+.presentation-picture [data-presentation-media]{inline-size:var(--presentation-media-width,100%)}
+.presentation-picture[data-fit] [data-presentation-media]{inline-size:min(100%,calc(var(--presentation-fit-height) * var(--presentation-aspect,1.5)))}
+.presentation-picture [data-presentation-media]>:is(svg,img){display:block;inline-size:100%;block-size:auto}
+/* a figure drawn at a width of its own (a heat grid) still fills the media box here, which Fit and the zoom choices size:
+   .chart-svg svg[width] (research-views.css) would keep its natural width and push it out of the centred box to the right */
+.presentation-picture [data-presentation-media]>svg[width]{inline-size:100%;max-inline-size:100%}
+.presentation-picture [role="button"]{cursor:pointer}
+.presentation-picture [data-presentation-media]>img,.presentation-picture [data-presentation-print]{background:white}
+.presentation-picture [data-presentation-print]{pointer-events:none}
+.presentation-picture :is([role="button"]:focus-visible,[data-presentation-selected]){outline:2px solid var(--accent)}
+.presentation-source .ui-disclosure{margin-block-start:var(--s2)}
+/* a slide's table is drawn compact (views/presentation-content.mjs slideCellHtml): a short cell keeps one line, a long one two, an
+   abbreviated name its abbreviation, the whole on hover; a wide table (seven columns or more) is not enlarged in the Talk view */
+.presentation-compact .presentation-line{white-space:nowrap}
+.presentation-compact .presentation-clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-inline-size:16ch;max-inline-size:30ch;white-space:normal}
+.presentation-compact .presentation-short{white-space:nowrap}
+.presentation-focus[data-view="talk"] .presentation-document .presentation-source .ep-table.presentation-compact:has(thead th:nth-child(7)){zoom:1}
+.presentation-compact th .ui-sort{white-space:normal;text-align:start}

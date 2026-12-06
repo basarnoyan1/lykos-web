@@ -1,0 +1,140 @@
+/* Keep the workspace's geometry while it is behind the window-sized reader.
+   Its elements are also inert until Back restores the presentation editor. */
+body.presenting > :is(aside, main, .side-grip, #side-toggle){visibility:hidden}
+.presentation-focus{position:fixed;inset:0;z-index:500;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);min-width:0}
+.presentation-paged:has(.presentation-footer){grid-template-rows:auto minmax(0,1fr) auto}
+.presentation-footer{background:var(--panel);border-block-start:1px solid var(--line);padding:var(--s2) var(--s4)}
+.presentation-titlebar{background:var(--panel);border-bottom:1px solid var(--line);padding:var(--s2) var(--s4)}
+.presentation-titlebar .ui-bar{background:transparent}
+.presentation-titlebar:focus{outline:none}   /* the title bar holds focus after a pointer open (the arrows turn the slide); it is not a control, so it has no ring */
+[data-shell="desktop"] .presentation-titlebar{padding-inline-start:96px;-webkit-app-region:drag}
+[data-shell="desktop"] .presentation-titlebar button{-webkit-app-region:no-drag}
+/* The presenter's chrome reads as an application's: its title, index, pager and slide headings are not selected by a drag. */
+.presentation-titlebar,.presentation-footer,#presentation-index,.presentation-extracted > h2,.presentation-picture{-webkit-user-select:none;user-select:none}
+:fullscreen .presentation-titlebar{padding-inline-start:var(--s4)}
+.presentation-stage{--index-width:320px;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);min-width:0}
+.presentation-stage:has(#presentation-index:not([hidden])) .presentation-scroll{margin-inline-start:clamp(0px,calc((100vw - 1100px) * 16),var(--index-width))}
+.presentation-scroll{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;display:grid;justify-items:center;align-content:start}
+#presentation-index{position:absolute;z-index:1;inset-block:0;inset-inline-start:0;box-sizing:border-box;inline-size:min(var(--index-width),100%);overflow:auto;overscroll-behavior:contain;background:var(--panel);border-inline-end:1px solid var(--line);padding:var(--s2) var(--s3)}
+#presentation-index ol{margin:0;padding-inline-start:var(--s6)}
+#presentation-index li::marker{color:var(--ink-3)}
+#presentation-index .ui-link{display:block;inline-size:100%;margin:0;padding:var(--s1) var(--s2);min-block-size:var(--ctl-h-dense);white-space:normal;overflow-wrap:anywhere}
+#presentation-index .ui-link[aria-current]{background:var(--panel-3)}
+.presentation-document{box-sizing:border-box;width:min(100%,1440px);min-width:0;margin:0;padding:var(--s5) clamp(var(--s3),3vw,var(--s6)) var(--s6)}
+.presentation-document[data-preparing]{position:absolute;inset-block-start:0;inset-inline-start:50%;translate:-50% 0;visibility:hidden;pointer-events:none;block-size:0;overflow:clip;padding-block:0}
+.presentation-progress{position:absolute;inset-block-end:var(--s3);inset-inline-start:var(--s4);margin:0;padding:var(--s1) var(--s3);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);pointer-events:none}
+.presentation-progress:empty{display:none}
+.presentation-section{border-bottom:1px solid var(--line)}
+.presentation-section > summary{font-weight:var(--fw-ctl)}
+.presentation-section[open] > summary{margin-bottom:var(--s2)}
+.presentation-section > .ui-disclosure-body{min-width:0}
+.presentation-extracted{padding-block:var(--s4) var(--s5)}
+.presentation-extracted > h2{font-size:var(--fs);font-weight:var(--fw-head);line-height:var(--lh);margin:0 0 var(--s3)}
+.presentation-extracted > .presentation-source{padding:0}
+.presentation-source-links{grid-template-columns:max-content minmax(0,1fr);gap:var(--s3);border-block-start:1px solid var(--line);padding-block-start:var(--s2);margin-block-start:var(--s3);align-items:baseline}
+.presentation-source-links dd{display:grid;justify-items:start;gap:var(--s1)}
+.presentation-source-links .ui-link{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.presentation-inspecting > :not(.presentation-linked,summary){display:none}
+.presentation-text{--ui-measure:read;max-width:80ch;margin:0 0 var(--s2);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.presentation-section iframe{display:block;width:100%;height:calc(100dvh - var(--top-h) - var(--ctl-h) - var(--s6) * 2);min-height:220px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel)}
+.presentation-linked{min-width:0;background:var(--panel);padding:var(--s3)}
+
+/* The report's isolated document loads this stylesheet before applying its offline resource policy. */
+.lykos-report-source > summary { color: var(--accent, LinkText); cursor: default; width: fit-content; }
+.lykos-report-image { max-width: 100%; overflow: auto; }
+.lykos-report-image > summary { display: block; list-style: none; cursor: zoom-in; }
+.lykos-report-image > summary::-webkit-details-marker { display: none; }
+.lykos-report-image[open] > summary { cursor: zoom-out; }
+.lykos-report-image > summary:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+.lykos-report-image > summary > img { max-width: 100%; height: auto; }
+.lykos-report-image[open] > summary > img { width: 200% !important; max-width: none !important; height: auto !important; }
+.lykos-report-escape { display: none !important; }
+
+/* Slide charts (lib/slide-charts.mjs): colours by role, so both themes read. */
+.presentation-focus{--slide-c0:#2563eb;--slide-c1:#db2777;--slide-c2:#059669;--slide-c3:#d97706;--slide-c4:#7c3aed;--slide-c5:#0891b2;--slide-good:#16a34a;--slide-warn:#eab308;--slide-bad:#dc2626}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .presentation-focus{--slide-c0:#60a5fa;--slide-c1:#f472b6;--slide-c2:#34d399;--slide-c3:#fbbf24;--slide-c4:#a78bfa;--slide-c5:#22d3ee;--slide-good:#4ade80;--slide-warn:#facc15;--slide-bad:#f87171}}
+:root[data-theme="dark"] .presentation-focus{--slide-c0:#60a5fa;--slide-c1:#f472b6;--slide-c2:#34d399;--slide-c3:#fbbf24;--slide-c4:#a78bfa;--slide-c5:#22d3ee;--slide-good:#4ade80;--slide-warn:#facc15;--slide-bad:#f87171}
+.slide-chart{font-family:var(--font)}
+.slide-chart .slide-ink{fill:var(--ink)}
+.slide-chart .slide-mute{fill:var(--ink-3)}
+.slide-chart .slide-on{fill:#fff}
+.slide-chart .slide-grid{stroke:var(--line)}
+.slide-chart .slide-axis{stroke:var(--ink-2)}
+.slide-chart .slide-stroke{fill:none}
+.slide-chart .slide-ink :is(.slide-fill,.slide-stroke),.slide-chart g.slide-ink .slide-fill{fill:var(--ink);stroke:var(--ink)}
+.slide-chart g.slide-ink .slide-stroke{fill:none}
+.slide-chart :is(.slide-c0,.slide-c1,.slide-c2,.slide-c3,.slide-c4,.slide-c5,.slide-good,.slide-warn,.slide-bad){--slide-tone:var(--slide-c0)}
+.slide-chart .slide-c1{--slide-tone:var(--slide-c1)}.slide-chart .slide-c2{--slide-tone:var(--slide-c2)}.slide-chart .slide-c3{--slide-tone:var(--slide-c3)}
+.slide-chart .slide-c4{--slide-tone:var(--slide-c4)}.slide-chart .slide-c5{--slide-tone:var(--slide-c5)}
+.slide-chart .slide-good{--slide-tone:var(--slide-good)}.slide-chart .slide-warn{--slide-tone:var(--slide-warn)}.slide-chart .slide-bad{--slide-tone:var(--slide-bad)}
+.slide-chart :not(.slide-ink) > .slide-fill{fill:var(--slide-tone)}
+.slide-chart :not(.slide-ink) > .slide-stroke{stroke:var(--slide-tone)}
+.slide-chart [data-presentation-selected] .slide-fill{stroke:var(--ink);stroke-width:2}
+.presentation-table-rows{margin-block-start:var(--s3)}
+
+/* A slide's headline: the one sentence the audience should leave with. */
+.presentation-headline{--ui-measure:read;margin:0 0 var(--s3);max-inline-size:80ch;font-weight:var(--fw-head);color:var(--ink-2);user-select:text}
+
+/* Meeting view: the slide's notes and tasks beside it. */
+.presentation-notes{display:none}
+.presentation-stage{--notes-width:min(340px,32vw)}
+.presentation-focus[data-view="meeting"]:not([data-narrow]) .presentation-stage:has(> .presentation-notes:not([hidden])) .presentation-scroll{margin-inline-end:var(--notes-width)}
+.presentation-focus[data-view="meeting"] .presentation-notes:not([hidden]){display:block;position:absolute;inset-block:0;inset-inline-end:0;inline-size:var(--notes-width);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--panel);border-inline-start:1px solid var(--line);padding:var(--s3) var(--s4)}
+.presentation-focus[data-narrow] .presentation-stage{--notes-width:100%}
+.presentation-speaker-notes{margin:0 0 var(--s3);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.presentation-notes .ui-list{margin-block-start:var(--s3)}
+
+/* A slide chart (lib/slide-charts.mjs) is drawn at screen type sizes, so Fit stops at the size it was drawn for (a little
+   larger in Talk view) instead of blowing a short chart's type up to the slide's width. Publication figures, drawn small, still fill. */
+.presentation-slide-chart .presentation-picture[data-fit] [data-presentation-media]{max-inline-size:calc(var(--presentation-natural-width,100vw) * var(--presentation-upscale,1))}
+.presentation-focus[data-view="talk"] .presentation-slide-chart .presentation-picture{--presentation-upscale:1.2}
+
+/* Talk view gives the figure the available height and keeps headings compact. */
+.presentation-focus[data-view="talk"] .presentation-scroll{background:var(--panel);align-content:start;container-type:inline-size}
+.presentation-focus[data-view="talk"] .presentation-document{width:min(100%,1120px);padding:var(--s4) clamp(var(--s3),3vw,var(--s5))}
+.presentation-focus[data-view="talk"] .presentation-extracted{border-bottom:0;padding-block:var(--s2) var(--s3)}
+.presentation-focus[data-view="talk"] .presentation-extracted > h2.presentation-talk-title{margin:0 0 var(--s4);font-size:var(--fs-lg);line-height:1.2;font-weight:var(--fw-head);overflow-wrap:anywhere;text-wrap:balance}
+.presentation-focus[data-view="talk"] .presentation-headline{--ui-measure:read;font-size:var(--fs);zoom:var(--talk-copy-scale,1.25);font-weight:var(--fw-text);max-inline-size:70ch;color:var(--ink-2)}
+.presentation-focus[data-view="talk"] .presentation-document :is(.presentation-source-links,.presentation-table-rows,[data-slide-table-toggle]),
+.presentation-focus[data-view="talk"] [data-slide-download-status]{display:none}
+.presentation-focus[data-view="talk"] .presentation-picture{--presentation-fit-height:max(12rem,calc(100dvh - 10rem));overflow:hidden}
+.presentation-focus[data-view="talk"] .presentation-text{--ui-measure:read;max-width:65ch;font-size:var(--fs);zoom:var(--talk-copy-scale,1.25);line-height:var(--lh)}
+
+.presentation-focus[data-view="talk"] .presentation-document .presentation-source .ep-table{font-size:var(--fs);zoom:var(--talk-table-scale,1.1)}
+.presentation-focus[data-view="meeting"] .presentation-extracted{border-block-end:0}
+.presentation-focus[data-view="meeting"] .presentation-headline{margin-block:var(--s3);font-weight:var(--fw-text)}
+
+@container (min-width:800px){
+  .presentation-extracted{--talk-copy-scale:1.3;--talk-table-scale:1.2}
+}
+@container (min-width:1150px){
+  .presentation-extracted{--talk-copy-scale:1.4;--talk-table-scale:1.25}
+}
+
+/* One dock for the selection. On a narrow window the slide keeps its place behind it. */
+.presentation-inspector:not([hidden]){position:absolute;z-index:2;inset-block:0;inset-inline-end:0;box-sizing:border-box;inline-size:var(--detail-width);overflow:auto;overscroll-behavior:contain;background:var(--panel);border-inline-start:1px solid var(--line);padding:0 var(--s4) var(--s4)}
+.presentation-stage{--detail-width:clamp(320px,32vw,460px)}
+.presentation-inspector > .ui-bar{position:sticky;inset-block-start:0;z-index:1;background:var(--panel);padding-block:var(--s2);border-block-end:1px solid var(--line)}
+.presentation-focus:not([data-narrow]) .presentation-stage:has(.presentation-inspector:not([hidden])) .presentation-scroll{margin-inline-end:var(--detail-width)}
+.presentation-focus[data-narrow] .presentation-inspector{--detail-width:100%}
+.presentation-fields{margin:0;display:grid;gap:var(--s2)}
+.presentation-fields > div{padding-block:var(--s2);border-block-end:1px solid var(--line)}
+.presentation-fields dt{color:var(--ink-2);font-size:var(--fs-sm)}
+.presentation-fields dd{margin:0;overflow-wrap:anywhere;font-weight:var(--fw-ctl)}
+.presentation-inspector .ep-table{font-size:var(--fs);zoom:1}
+.presentation-document .ep-table th:has(.ui-link) .ui-link{white-space:normal;text-align:start}
+.presentation-focus[data-view="talk"] .presentation-document .ep-table th,
+.presentation-focus[data-view="talk"] .presentation-document .ep-table td{min-inline-size:7ch;vertical-align:top;padding-block:var(--s2)}
+.presentation-focus[data-view="talk"] .presentation-document .ep-table th button{white-space:normal}
+
+/* Pins: numbered notes placed on a slide's picture in a meeting (views/presentation-notes.mjs). */
+.presentation-picture [data-presentation-media]{position:relative}
+.presentation-pin{position:absolute;z-index:1;translate:-50% -50%;display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:var(--fs-sm);font-weight:var(--fw-head);box-shadow:0 0 0 2px var(--bg),var(--shadow);pointer-events:auto;cursor:help}
+.presentation-pin-key{display:inline-grid;place-items:center;inline-size:20px;block-size:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:var(--fs-sm);font-weight:var(--fw-head)}
+.presentation-section[data-pinning] [data-presentation-media]{cursor:crosshair}
+.presentation-focus[data-view="talk"] .presentation-pin{display:none}
+
+/* a slide's matrix of differences wraps a cell between its value and its bracket (views/presentation-explore.mjs matrixHtml), never
+   inside either, so a narrow column does not run into the next; its headers wrap too */
+.presentation-matrix :is(th,td){white-space:normal;overflow-wrap:normal}
+.presentation-matrix-part{white-space:nowrap;display:inline-block}
